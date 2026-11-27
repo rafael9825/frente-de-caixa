@@ -1,6 +1,5 @@
 <!DOCTYPE html>
 <html lang="pt-br">
-
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -9,12 +8,12 @@
 
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;700&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="css/style.css">
+  <link rel="stylesheet" href="css/tema.css">
   <script src="js/auth-guard.js"></script>
 </head>
-
-<body>
+<body class="tema pagina-produtos">
 
   <header>
     <h1>Frente de Caixa</h1>
@@ -22,7 +21,7 @@
       <ul>
         <li><a href="index.html">Vender</a></li>
         <li><a href="devedores.html">Devedores</a></li>
-        <li><a href="produtos.html">Produtos</a></li>
+        <li><a href="produtos.html" class="ativo">Produtos</a></li>
         <li><a href="relatorios.html">Relatórios</a></li>
         <li><button id="btn-sair" onclick="sairDoSistema()">Sair</button></li>
       </ul>
@@ -36,7 +35,12 @@
         <input type="text" id="nome-produto" placeholder="Nome do produto" required>
         <input type="number" id="preco-produto" placeholder="Preço unitário (R$)" step="0.01" required>
         <input type="number" id="qtd-produto" placeholder="Quantidade em estoque" required>
-        <input type="text" id="categoria-produto" placeholder="Categoria (ex: Picolés, Bebidas)">
+        <select id="categoria-produto" required>
+          <option value="" disabled selected>Categoria</option>
+          <option value="Picolés">Picolés</option>
+          <option value="Bebidas">Bebidas</option>
+          <option value="Guloseimas">Guloseimas</option>
+        </select>
         <input type="text" id="fornecedor-produto" placeholder="Fornecedor">
         <button type="submit">Adicionar</button>
       </form>
@@ -52,7 +56,5 @@
   <script src="js/storage.js"></script>
   <script src="js/backup.js"></script>
   <script src="js/produtos.js"></script>
-  
 </body>
-
 </html>

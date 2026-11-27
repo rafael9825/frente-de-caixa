@@ -1,5 +1,6 @@
 let produtos = getProdutos();
 let vendaAtual = [];
+let formaPagamento = "dinheiro";
 
 function totalDaVenda() {
   return vendaAtual.reduce((soma, item) => soma + item.preco * item.qtd, 0);
@@ -119,20 +120,36 @@ function renderizarVenda() {
   atualizarTroco();
 }
 
+function selecionarForma(forma) {
+  formaPagamento = forma;
+
+  document.querySelectorAll(".opcao-pagamento").forEach((botao) => {
+    botao.classList.toggle("ativa", botao.dataset.forma === forma);
+  });
+
+  atualizarTroco();
+}
+
+document.querySelectorAll(".opcao-pagamento").forEach((botao) => {
+  botao.addEventListener("click", () => selecionarForma(botao.dataset.forma));
+});
+
 function atualizarTroco() {
+  const bloco = document.getElementById("bloco-troco");
   const campo = document.getElementById("valor-recebido");
   const saida = document.getElementById("troco-venda");
-  const eFiado = document.getElementById("venda-fiado").checked;
   const total = totalDaVenda();
 
-  campo.disabled = eFiado;
   saida.classList.remove("faltando");
 
-  if (eFiado) {
+  if (formaPagamento !== "dinheiro") {
+    bloco.classList.add("oculto");
     campo.value = "";
-    saida.textContent = "—";
+    saida.textContent = "R$ 0.00";
     return;
   }
+
+  bloco.classList.remove("oculto");
 
   const recebido = parseFloat(campo.value);
 
@@ -152,7 +169,6 @@ function atualizarTroco() {
 }
 
 document.getElementById("valor-recebido").addEventListener("input", atualizarTroco);
-document.getElementById("venda-fiado").addEventListener("change", atualizarTroco);
 
 document.getElementById("limpar-venda").addEventListener("click", () => {
   if (vendaAtual.length === 0) return;
@@ -171,7 +187,7 @@ function finalizarVenda() {
     return;
   }
 
-  const eFiado = document.getElementById("venda-fiado").checked;
+  const eFiado = formaPagamento === "fiado";
   const total = totalDaVenda();
   let devedorNome = null;
 
@@ -182,7 +198,7 @@ function finalizarVenda() {
       return;
     }
     devedorNome = devedorNome.trim();
-  } else {
+  } else if (formaPagamento === "dinheiro") {
     const recebido = parseFloat(document.getElementById("valor-recebido").value);
     if (!isNaN(recebido) && recebido < total) {
       const continuar = confirm("O valor recebido é menor que o total. Finalizar mesmo assim?");
@@ -196,7 +212,7 @@ function finalizarVenda() {
   });
 
   salvarProdutos(produtos);
-  registrarVenda(vendaAtual, total, eFiado ? "fiado" : "avista", devedorNome);
+  registrarVenda(vendaAtual, total, formaPagamento, devedorNome);
 
   if (eFiado) {
     const devedores = getDevedores();
@@ -230,8 +246,8 @@ function finalizarVenda() {
 
   alert("Venda finalizada!");
   vendaAtual = [];
-  document.getElementById("venda-fiado").checked = false;
   document.getElementById("valor-recebido").value = "";
+  selecionarForma("dinheiro");
   renderizarVenda();
   renderizarProdutos();
 }

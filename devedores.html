@@ -8,18 +8,19 @@
 
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;700&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="css/style.css">
+  <link rel="stylesheet" href="css/tema.css">
   <script src="js/auth-guard.js"></script>
 </head>
-<body>
+<body class="tema pagina-devedores">
 
   <header>
     <h1>Frente de Caixa</h1>
     <nav>
       <ul>
         <li><a href="index.html">Vender</a></li>
-        <li><a href="devedores.html">Devedores</a></li>
+        <li><a href="devedores.html" class="ativo">Devedores</a></li>
         <li><a href="produtos.html">Produtos</a></li>
         <li><a href="relatorios.html">Relatórios</a></li>
         <li><button id="btn-sair" onclick="sairDoSistema()">Sair</button></li>
@@ -39,14 +40,13 @@
 
     <section id="lista-devedores">
       <h2>Devedores</h2>
+      <p class="total-devido">Total devido <span id="total-devedores">R$ 0,00</span></p>
       <ul id="devedores"></ul>
-      <p><strong>Total devido: <span id="total-devedores">R$ 0,00</span></strong></p>
     </section>
   </main>
 
   <script src="js/storage.js"></script>
   <script src="js/backup.js"></script>
   <script src="js/devedores.js"></script>
-  
 </body>
 </html>

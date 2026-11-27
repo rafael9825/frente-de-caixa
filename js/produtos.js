@@ -1,11 +1,20 @@
 let produtos = getProdutos();
 
+const CATEGORIAS = ["Picolés", "Bebidas", "Guloseimas"];
+
 function capitalizarNome(texto) {
   return texto
     .toLowerCase()
     .split(" ")
     .map((palavra) => palavra.charAt(0).toUpperCase() + palavra.slice(1))
     .join(" ");
+}
+
+function criarTag(texto, classe) {
+  const tag = document.createElement("span");
+  tag.classList.add("tag", classe);
+  tag.textContent = texto;
+  return tag;
 }
 
 function renderizarProdutos() {
@@ -17,29 +26,60 @@ function renderizarProdutos() {
     .filter((produto) => produto.nome.toLowerCase().includes(termo))
     .forEach((produto) => {
       const item = document.createElement("li");
+      item.classList.add("item-produto");
 
-      const texto = document.createElement("span");
-      let info = `${produto.nome} - R$ ${produto.preco.toFixed(2)} (${produto.quantidade} em estoque)`;
-      if (produto.categoria) info += ` | ${produto.categoria}`;
-      if (produto.fornecedor) info += ` | Forn: ${produto.fornecedor}`;
-      texto.textContent = info;
+      const info = document.createElement("div");
+      info.classList.add("info-produto");
 
-      if (produto.quantidade < 10) {
-        texto.classList.add("estoque-baixo");
-        texto.textContent += " ⚠ Estoque baixo!";
+      const nome = document.createElement("span");
+      nome.classList.add("nome-produto");
+      nome.textContent = produto.nome;
+      info.appendChild(nome);
+
+      const tags = document.createElement("div");
+      tags.classList.add("tags-produto");
+
+      if (produto.categoria) {
+        tags.appendChild(criarTag(produto.categoria, "tag-categoria"));
+      } else {
+        tags.appendChild(criarTag("Sem categoria", "tag-sem"));
       }
 
+      if (produto.fornecedor) {
+        tags.appendChild(criarTag(`Forn: ${produto.fornecedor}`, "tag-fornecedor"));
+      }
+
+      const estoque = criarTag(`${produto.quantidade} em estoque`, "tag-estoque");
+      if (produto.quantidade < 10) {
+        estoque.classList.add("estoque-baixo");
+        estoque.textContent = `⚠ ${produto.quantidade} em estoque - baixo!`;
+      }
+      tags.appendChild(estoque);
+      info.appendChild(tags);
+
+      const preco = document.createElement("span");
+      preco.classList.add("preco-produto");
+      preco.textContent = `R$ ${produto.preco.toFixed(2)}`;
+
+      const acoes = document.createElement("div");
+      acoes.classList.add("acoes-produto");
+
       const btnEditar = document.createElement("button");
+      btnEditar.classList.add("btn-secundario");
       btnEditar.textContent = "Editar";
       btnEditar.addEventListener("click", () => editarProduto(produto.id));
 
       const btnRemover = document.createElement("button");
+      btnRemover.classList.add("btn-perigo");
       btnRemover.textContent = "Remover";
       btnRemover.addEventListener("click", () => removerProduto(produto.id));
 
-      item.appendChild(texto);
-      item.appendChild(btnEditar);
-      item.appendChild(btnRemover);
+      acoes.appendChild(btnEditar);
+      acoes.appendChild(btnRemover);
+
+      item.appendChild(info);
+      item.appendChild(preco);
+      item.appendChild(acoes);
       lista.appendChild(item);
     });
 }
@@ -58,8 +98,22 @@ function editarProduto(id) {
   const novaQuantidade = prompt("Quantidade em estoque:", produto.quantidade);
   if (novaQuantidade === null) return;
 
-  const novaCategoria = prompt("Categoria:", produto.categoria || "");
-  if (novaCategoria === null) return;
+  const numeroAtual = CATEGORIAS.indexOf(produto.categoria) + 1;
+  const respostaCategoria = prompt(
+    "Categoria (1 = Picolés, 2 = Bebidas, 3 = Guloseimas):",
+    numeroAtual > 0 ? numeroAtual : produto.categoria || ""
+  );
+  if (respostaCategoria === null) return;
+
+  let novaCategoria = respostaCategoria.trim();
+  if (/^\d+$/.test(novaCategoria)) {
+    const escolhida = CATEGORIAS[parseInt(novaCategoria) - 1];
+    if (!escolhida) {
+      alert("Categoria inválida! Use 1, 2 ou 3.");
+      return;
+    }
+    novaCategoria = escolhida;
+  }
 
   const novoFornecedor = prompt("Fornecedor:", produto.fornecedor || "");
   if (novoFornecedor === null) return;
@@ -105,6 +159,11 @@ document.getElementById("form-produto").addEventListener("submit", (e) => {
 
   if (isNaN(quantidade) || quantidade < 0) {
     alert("Quantidade inválida!");
+    return;
+  }
+
+  if (categoria === "") {
+    alert("Escolha a categoria!");
     return;
   }
 

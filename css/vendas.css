@@ -318,27 +318,57 @@
   font-size: 16px;
 }
 
-/* Fiado e botões */
-.pagina-vendas .opcao-fiado {
-  display: flex;
-  align-items: center;
-  gap: 10px;
+/* Formas de pagamento */
+.pagina-vendas .formas-pagamento {
   margin-top: 16px;
-  padding: 12px 14px;
+}
+
+.pagina-vendas .titulo-forma {
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--v-suave);
+  margin-bottom: 8px;
+}
+
+.pagina-vendas .opcoes-pagamento {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 8px;
+}
+
+.pagina-vendas .opcao-pagamento {
+  margin: 0;
+  padding: 12px 8px;
   border-radius: 12px;
+  background: #fff;
+  color: var(--v-texto);
+  border: 2px solid var(--v-borda);
+  font-size: 14px;
+  font-weight: 600;
+  transition: background 0.15s, border-color 0.15s, color 0.15s;
+}
+
+.pagina-vendas .opcao-pagamento:hover {
+  background: var(--v-fundo);
+}
+
+.pagina-vendas .opcao-pagamento.ativa {
+  border-color: var(--v-verde);
+  background: #e7f6f3;
+  color: var(--v-verde);
+}
+
+.pagina-vendas .opcao-pagamento[data-forma="fiado"].ativa {
+  border-color: var(--v-coral);
   background: #fff4f2;
   color: #b4443a;
-  font-size: 14px;
-  font-weight: 500;
-  cursor: pointer;
 }
 
-.pagina-vendas .opcao-fiado input {
-  width: 18px;
-  height: 18px;
-  accent-color: var(--v-coral);
+.pagina-vendas .bloco-troco.oculto {
+  display: none;
 }
 
+/* Botões */
 .pagina-vendas .acoes-venda {
   display: grid;
   grid-template-columns: 1fr 2fr;

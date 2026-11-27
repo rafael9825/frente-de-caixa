@@ -8,11 +8,12 @@
 
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;700&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="css/style.css">
+  <link rel="stylesheet" href="css/tema.css">
   <script src="js/auth-guard.js"></script>
 </head>
-<body>
+<body class="tema pagina-relatorios">
 
   <header>
     <h1>Frente de Caixa</h1>
@@ -21,59 +22,89 @@
         <li><a href="index.html">Vender</a></li>
         <li><a href="devedores.html">Devedores</a></li>
         <li><a href="produtos.html">Produtos</a></li>
-        <li><a href="relatorios.html">Relatórios</a></li>
+        <li><a href="relatorios.html" class="ativo">Relatórios</a></li>
         <li><button id="btn-sair" onclick="sairDoSistema()">Sair</button></li>
       </ul>
     </nav>
   </header>
 
   <main>
+    <section id="fechamento">
+      <h2>Fechamento do Dia</h2>
+      <label for="data-fechamento">Dia</label>
+      <input type="date" id="data-fechamento">
+      <p class="linha-dado"><span class="rotulo">Dinheiro</span><span id="fech-dinheiro" class="valor">R$ 0,00</span></p>
+      <p class="linha-dado"><span class="rotulo">Pix</span><span id="fech-pix" class="valor">R$ 0,00</span></p>
+      <p class="linha-dado"><span class="rotulo">Cartão</span><span id="fech-cartao" class="valor">R$ 0,00</span></p>
+      <p class="linha-dado"><span class="rotulo">Fiado recebido (devedores)</span><span id="fech-recebido" class="valor">R$ 0,00</span></p>
+      <p class="linha-dado"><span class="rotulo">Entrou no caixa</span><span id="fech-entrou" class="valor destaque">R$ 0,00</span></p>
+      <p class="linha-dado"><span class="rotulo">Vendido no fiado (a receber)</span><span id="fech-fiado" class="valor">R$ 0,00</span></p>
+      <p class="linha-dado"><span class="rotulo">Total vendido no dia</span><span id="fech-total" class="valor">R$ 0,00</span></p>
+    </section>
+
     <section id="filtro-periodo">
       <h2>Período</h2>
-      <button data-periodo="dia">Hoje</button>
-      <button data-periodo="semana">Semana</button>
-      <button data-periodo="mes">Mês</button>
+      <div class="grupo-botoes">
+        <button data-periodo="dia">Hoje</button>
+        <button data-periodo="semana">Semana</button>
+        <button data-periodo="mes">Mês</button>
+      </div>
     </section>
 
     <section id="filtro-datas">
       <h2>Ou escolha um período</h2>
-      <label for="data-inicio">De:</label>
-      <input type="date" id="data-inicio">
-      <label for="data-fim">Até:</label>
-      <input type="date" id="data-fim">
+      <div class="campos-data">
+        <div>
+          <label for="data-inicio">De</label>
+          <input type="date" id="data-inicio">
+        </div>
+        <div>
+          <label for="data-fim">Até</label>
+          <input type="date" id="data-fim">
+        </div>
+      </div>
       <button id="aplicar-filtro-datas">Filtrar</button>
     </section>
 
     <section id="resumo">
       <h2>Resumo</h2>
-      <p>Total vendido: <span id="total-periodo">R$ 0,00</span></p>
-      <p>Nº de vendas: <span id="qtd-vendas">0</span></p>
+      <p class="linha-dado"><span class="rotulo">Total vendido</span><span id="total-periodo" class="valor destaque">R$ 0,00</span></p>
+      <p class="linha-dado"><span class="rotulo">Nº de vendas</span><span id="qtd-vendas" class="valor">0</span></p>
       <button id="exportar-pdf">Exportar PDF</button>
     </section>
 
     <section id="pagamento">
       <h2>Devedor x À Vista</h2>
-      <p>À Vista: <span id="total-avista">R$ 0,00</span></p>
-      <p>Fiado (Devedor): <span id="total-fiado">R$ 0,00</span></p>
-      <p><strong>Total Geral: <span id="total-geral">R$ 0,00</span></strong></p>
+      <p class="linha-dado"><span class="rotulo">À Vista</span><span id="total-avista" class="valor">R$ 0,00</span></p>
+      <p class="linha-dado"><span class="rotulo">Fiado (Devedor)</span><span id="total-fiado" class="valor">R$ 0,00</span></p>
+      <p class="linha-dado"><span class="rotulo">Total Geral</span><span id="total-geral" class="valor destaque">R$ 0,00</span></p>
+    </section>
+
+    <section id="formas-pagamento">
+      <h2>Formas de Pagamento</h2>
+      <p class="linha-dado"><span class="rotulo">Dinheiro</span><span id="total-dinheiro" class="valor">R$ 0,00</span></p>
+      <p class="linha-dado"><span class="rotulo">Pix</span><span id="total-pix" class="valor">R$ 0,00</span></p>
+      <p class="linha-dado"><span class="rotulo">Cartão</span><span id="total-cartao" class="valor">R$ 0,00</span></p>
+      <p class="linha-dado"><span class="rotulo">Fiado</span><span id="total-forma-fiado" class="valor">R$ 0,00</span></p>
     </section>
 
     <section id="categorias">
-      <h2>Bebidas x Picolés</h2>
-      <p>Bebidas: <span id="qtd-bebidas">0</span> un. - <span id="total-bebidas">R$ 0,00</span></p>
-      <p>Picolés: <span id="qtd-picoles">0</span> un. - <span id="total-picoles">R$ 0,00</span></p>
-      <p>Sem categoria: <span id="qtd-outros">0</span> un. - <span id="total-outros">R$ 0,00</span></p>
+      <h2>Por Categoria</h2>
+      <p class="linha-dado"><span class="rotulo">Picolés</span><span class="valor"><span id="qtd-picoles">0</span> un. - <span id="total-picoles">R$ 0,00</span></span></p>
+      <p class="linha-dado"><span class="rotulo">Bebidas</span><span class="valor"><span id="qtd-bebidas">0</span> un. - <span id="total-bebidas">R$ 0,00</span></span></p>
+      <p class="linha-dado"><span class="rotulo">Guloseimas</span><span class="valor"><span id="qtd-guloseimas">0</span> un. - <span id="total-guloseimas">R$ 0,00</span></span></p>
+      <p class="linha-dado" id="linha-outros" hidden><span class="rotulo">Sem categoria</span><span class="valor"><span id="qtd-outros">0</span> un. - <span id="total-outros">R$ 0,00</span></span></p>
     </section>
 
-    <section id="produtos-vendidos">
+    <section id="produtos-vendidos" class="largura-total">
       <h2>Produtos Vendidos</h2>
       <ul id="lista-produtos-vendidos"></ul>
     </section>
 
-    <section id="backup">
+    <section id="backup" class="largura-total">
       <h2>Backup</h2>
       <button id="baixar-backup">Baixar backup agora</button>
-      <p>Restaurar de um arquivo:</p>
+      <p class="rotulo-backup">Restaurar de um arquivo:</p>
       <input type="file" id="arquivo-backup" accept=".json">
       <button id="restaurar-backup">Restaurar backup</button>
     </section>

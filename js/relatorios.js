@@ -55,6 +55,12 @@ function estaNoPeriodo(dataVenda, periodo) {
   return false;
 }
 
+function formaDaVenda(venda) {
+  const forma = venda.formaPagamento;
+  if (forma === "pix" || forma === "cartao" || forma === "fiado") return forma;
+  return "dinheiro";
+}
+
 function grupoDoItem(item, produtosCadastrados) {
   let categoria = item.categoria;
 
@@ -70,10 +76,57 @@ function grupoDoItem(item, produtosCadastrados) {
 
   if (texto.includes("bebida") || texto.includes("refri")) return "bebidas";
   if (texto.includes("picol")) return "picoles";
+
+  const palavrasGuloseimas = ["guloseima", "doce", "salgad", "pipoca", "confeito", "bala", "chiclete", "chocolate", "pirulito"];
+  if (palavrasGuloseimas.some((palavra) => texto.includes(palavra))) return "guloseimas";
+
   return "outros";
 }
 
+function dataLocalISO(data) {
+  const ano = data.getFullYear();
+  const mes = String(data.getMonth() + 1).padStart(2, "0");
+  const dia = String(data.getDate()).padStart(2, "0");
+  return `${ano}-${mes}-${dia}`;
+}
+
+function renderizarFechamento() {
+  const campo = document.getElementById("data-fechamento");
+  if (!campo.value) {
+    campo.value = dataLocalISO(new Date());
+  }
+  const dia = campo.value;
+
+  const totais = { dinheiro: 0, pix: 0, cartao: 0, fiado: 0 };
+  getVendas()
+    .filter((venda) => dataLocalISO(new Date(venda.data)) === dia)
+    .forEach((venda) => {
+      totais[formaDaVenda(venda)] += venda.total;
+    });
+
+  const fiadoRecebido = getPagamentos()
+    .filter((pagamento) => dataLocalISO(new Date(pagamento.data)) === dia)
+    .reduce((soma, pagamento) => soma + pagamento.valor, 0);
+
+  const entrou = totais.dinheiro + totais.pix + totais.cartao + fiadoRecebido;
+  const totalVendido = totais.dinheiro + totais.pix + totais.cartao + totais.fiado;
+
+  document.getElementById("fech-dinheiro").textContent = `R$ ${totais.dinheiro.toFixed(2)}`;
+  document.getElementById("fech-pix").textContent = `R$ ${totais.pix.toFixed(2)}`;
+  document.getElementById("fech-cartao").textContent = `R$ ${totais.cartao.toFixed(2)}`;
+  document.getElementById("fech-recebido").textContent = `R$ ${fiadoRecebido.toFixed(2)}`;
+  document.getElementById("fech-entrou").textContent = `R$ ${entrou.toFixed(2)}`;
+  document.getElementById("fech-fiado").textContent = `R$ ${totais.fiado.toFixed(2)}`;
+  document.getElementById("fech-total").textContent = `R$ ${totalVendido.toFixed(2)}`;
+}
+
+document.getElementById("data-fechamento").addEventListener("change", renderizarFechamento);
+
 function renderizarRelatorio() {
+  document.querySelectorAll("#filtro-periodo button").forEach((btn) => {
+    btn.classList.toggle("ativo", btn.dataset.periodo === periodoAtual);
+  });
+
   const vendas = getVendas();
   const produtosCadastrados = getProdutos();
   const vendasFiltradas = vendas.filter((v) => estaNoPeriodo(v.data, periodoAtual));
@@ -82,14 +135,17 @@ function renderizarRelatorio() {
   let totalAVista = 0;
   let totalFiado = 0;
   const produtosVendidos = {};
+  const formas = { dinheiro: 0, pix: 0, cartao: 0, fiado: 0 };
   const grupos = {
     bebidas: { qtd: 0, total: 0 },
     picoles: { qtd: 0, total: 0 },
+    guloseimas: { qtd: 0, total: 0 },
     outros: { qtd: 0, total: 0 },
   };
 
   vendasFiltradas.forEach((venda) => {
     totalGeral += venda.total;
+    formas[formaDaVenda(venda)] += venda.total;
 
     if (venda.formaPagamento === "fiado") {
       totalFiado += venda.total;
@@ -117,10 +173,18 @@ function renderizarRelatorio() {
   document.getElementById("total-fiado").textContent = `R$ ${totalFiado.toFixed(2)}`;
   document.getElementById("total-geral").textContent = `R$ ${totalGeral.toFixed(2)}`;
 
+  document.getElementById("total-dinheiro").textContent = `R$ ${formas.dinheiro.toFixed(2)}`;
+  document.getElementById("total-pix").textContent = `R$ ${formas.pix.toFixed(2)}`;
+  document.getElementById("total-cartao").textContent = `R$ ${formas.cartao.toFixed(2)}`;
+  document.getElementById("total-forma-fiado").textContent = `R$ ${formas.fiado.toFixed(2)}`;
+
   document.getElementById("qtd-bebidas").textContent = grupos.bebidas.qtd;
   document.getElementById("total-bebidas").textContent = `R$ ${grupos.bebidas.total.toFixed(2)}`;
   document.getElementById("qtd-picoles").textContent = grupos.picoles.qtd;
   document.getElementById("total-picoles").textContent = `R$ ${grupos.picoles.total.toFixed(2)}`;
+  document.getElementById("qtd-guloseimas").textContent = grupos.guloseimas.qtd;
+  document.getElementById("total-guloseimas").textContent = `R$ ${grupos.guloseimas.total.toFixed(2)}`;
+  document.getElementById("linha-outros").hidden = grupos.outros.qtd === 0;
   document.getElementById("qtd-outros").textContent = grupos.outros.qtd;
   document.getElementById("total-outros").textContent = `R$ ${grupos.outros.total.toFixed(2)}`;
 
@@ -208,3 +272,4 @@ document.getElementById("exportar-pdf").addEventListener("click", () => {
 });
 
 renderizarRelatorio();
+renderizarFechamento();

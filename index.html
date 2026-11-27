@@ -41,16 +41,21 @@
 
       <p class="linha-total">Total <span id="total-venda">R$ 0.00</span></p>
 
-      <div class="bloco-troco">
+      <div class="formas-pagamento">
+        <p class="titulo-forma">Forma de pagamento</p>
+        <div class="opcoes-pagamento">
+          <button type="button" class="opcao-pagamento ativa" data-forma="dinheiro">Dinheiro</button>
+          <button type="button" class="opcao-pagamento" data-forma="pix">Pix</button>
+          <button type="button" class="opcao-pagamento" data-forma="cartao">Cartão</button>
+          <button type="button" class="opcao-pagamento" data-forma="fiado">Fiado</button>
+        </div>
+      </div>
+
+      <div class="bloco-troco" id="bloco-troco">
         <label for="valor-recebido">Valor recebido (R$)</label>
         <input type="number" id="valor-recebido" step="0.01" min="0" placeholder="0.00">
         <p class="linha-troco">Troco <span id="troco-venda">R$ 0.00</span></p>
       </div>
-
-      <label class="opcao-fiado">
-        <input type="checkbox" id="venda-fiado">
-        Venda fiado (devedor)
-      </label>
 
       <div class="acoes-venda">
         <button id="limpar-venda">Limpar</button>
